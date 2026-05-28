@@ -4,6 +4,7 @@ import QRCode from "react-qr-code";
 import QRCodeGenerator from "qrcode";
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
+console.log("API_BASE_URL:", API_BASE_URL);
 
 function App() {
   const [url, setUrl] = useState("");
@@ -15,6 +16,14 @@ function App() {
   const handleShorten = async () => {
     if (!url || loading) return;
     setLoading(true);
+
+    if (!API_BASE_URL) {
+      setLoading(false);
+      alert(
+        "VITE_BACKEND_URL is not set. Restart the Vite dev server so .env is loaded."
+      );
+      return;
+    }
 
     try {
       const res = await axios.post(`${API_BASE_URL}/shorten`, {
@@ -28,8 +37,9 @@ function App() {
       const qr = await QRCodeGenerator.toDataURL(newShortUrl);
       setQrImage(qr);
     } catch (err) {
-      console.log(err);
-      alert("Something went wrong");
+      console.error(err);
+      const message = err?.response?.data?.error || err?.message || "Something went wrong";
+      alert(message);
     } finally {
       setLoading(false);
     }
